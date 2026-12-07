@@ -44,12 +44,14 @@ workflow .github/workflows/on-pull.yml without workflows permission)`;
 
 3. **Capability matrix (re-probed this run):**
 
-   | Surface                         | Permission needed      | Result                                            |
-   | ------------------------------- | ---------------------- | ------------------------------------------------- |
-   | Issue create/edit/comment/close | `issues: write`        | **403 blocked** (batch + singles, fresh)          |
-   | Workflow-file push (`.yml`)     | `workflows` scope      | **rejected** (fresh verbatim rejection, this run) |
-   | Contents push (non-workflow)    | `contents: write`      | works (docs branch push, this run)                |
-   | PR create                       | `pull-requests: write` | works (prior probe PR #1695)                      |
+   | Surface                         | Permission needed      | Result                                                                                 |
+   | ------------------------------- | ---------------------- | -------------------------------------------------------------------------------------- |
+   | Issue create/edit/comment/close | `issues: write`        | **403 blocked** (batch + singles, fresh)                                               |
+   | Issue label add/remove          | `issues: write`        | **403 blocked** (fresh batch of 70 ops)                                                |
+   | Workflow-file push (`.yml`)     | `workflows` scope      | **rejected** (fresh verbatim rejection, this run)                                      |
+   | Contents push (non-workflow)    | `contents: write`      | works (docs branch push, this run)                                                     |
+   | PR create                       | `pull-requests: write` | works (PR **#1697** created this run)                                                  |
+   | PR label add/remove             | `pull-requests: write` | **works** (`docs`+`P3` on #1697) — new finding: PRs are labelable while issues are not |
 
 4. **Step 1 plan refreshed from this run's live `gh issue list` dump — zero drift:**
    - Missing category (11): `#755 #754 #753 #752 #751 #749 #748 #744 #697 #670 #595`
@@ -125,7 +127,9 @@ workflow .github/workflows/on-pull.yml without workflows permission)`;
 | 23:40Z          | Subagent dispatch            | `explore` (label/dup verification)                       | **error at 0s** (provider unavailable)               |
 | 23:41Z          | Drift check                  | live dump vs 2026-12-06 plan                             | zero drift (after §4 correction)                     |
 | 23:42Z          | Branch created               | `docs/issue-manager-audit-2026-12-07` from `origin/main` | single branch, from current default                  |
-| 23:45Z          | Record findings              | this document                                            | committed via this run's single documentation PR     |
+| 23:45Z          | Record findings              | this document                                            | committed and pushed                                 |
+| 23:46Z          | PR created                   | **#1697** (docs → main)                                  | OPEN, MERGEABLE                                      |
+| 23:46Z          | PR labels applied            | `gh pr edit 1697 --add-label docs --add-label P3`        | **works** (new capability finding, §3)               |
 
 ## Steps 1–4 status (prepared-but-blocked, fourteenth consecutive loop)
 
@@ -154,3 +158,7 @@ lacks `issues: write` (403 on create/edit/comment/close) and cannot ship the wor
 fix (rejected: no `workflows` permission). Step 4 code repair not needed (#496 already
 shipped, 99/99 tests green). Awaiting human/repo-admin to restore issue-write capability
 (see unblock path).
+
+**Also waiting for human review**: PR **#1697** (this document) — OPEN, MERGEABLE,
+labeled `docs`/`P3`; not merged autonomously because Issue Manager Mode does not
+authorize merges (and the mode split forbids entering PR HANDLER MODE this run).

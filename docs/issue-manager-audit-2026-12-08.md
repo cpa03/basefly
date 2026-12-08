@@ -111,9 +111,11 @@ prepared plans.
      follows the repo-standard conventional format from `AGENTS.md` instead.
 
 8. **Subagents** — one `explore` dispatch attempted this run (independent
-   verification of the 6 duplicate clusters); **failed at start** with a provider
-   error (`bg_117f0e75`, status: error — same failure mode as prior loops). Not
-   retried; verification instead performed directly: all 17 cluster-member issue
+   verification of the 6 duplicate clusters); **failed at start** with the verbatim
+   error: `ProviderModelNotFoundError: Model not found:
+opencode/muse-spark-1.3-contributor-free` (task `bg_117f0e75` — the configured
+   explore model no longer exists, same failure mode documented in prior loops).
+   Not retried; verification instead performed directly: all 17 cluster-member issue
    titles fetched via `gh issue view` → **6/6 clusters CONFIRMED**, no new duplicate
    candidates found in the titles reviewed.
 
@@ -146,7 +148,8 @@ prepared plans.
 | 09:06Z          | Cluster verification (direct)  | 17 issue titles via `gh issue view`                        | **6/6 CONFIRMED**, zero drift                        |
 | 09:07Z          | Branch created                 | `docs/issue-manager-audit-2026-12-08` from `origin/main`   | single branch, from current default                  |
 | 09:10Z          | Record findings                | this document                                              | committed and pushed                                 |
-| 09:11Z          | PR created                     | (see PR reference below)                                   | OPEN, labeled `docs` + `P3`                          |
+| 09:11Z          | PR created                     | **#1698** (docs → main)                                    | OPEN, MERGEABLE                                      |
+| 09:12Z          | PR labels applied              | `gh pr edit 1698 --add-label docs --add-label P3`          | **works**                                            |
 
 ## Steps 1–4 status (prepared-but-blocked, fifteenth consecutive loop)
 
@@ -179,6 +182,6 @@ the workflow fix (rejected: no `workflows` permission). Step 4 code repair not n
 (#496 already shipped, 99/99 tests green at `ad756a5`). Awaiting human/repo-admin to
 restore issue-write capability (see unblock path).
 
-**Also waiting for human review**: the PR carrying this document — opened from a single
-branch off current `main`, labeled `docs`/`P3`; Issue Manager Mode does not authorize
-merges, so it is left for the next loop's PR HANDLER MODE.
+**Also waiting for human review**: PR **#1698** (this document) — OPEN, MERGEABLE,
+labeled `docs`/`P3`, opened from a single branch off current `main`; Issue Manager
+Mode does not authorize merges, so it is left for the next loop's PR HANDLER MODE.

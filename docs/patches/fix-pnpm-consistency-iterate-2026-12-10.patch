@@ -1,0 +1,69 @@
+From 73767ed83f0970afac715191f010f17015b156d0 Mon Sep 17 00:00:00 2001
+From: cpa03 <245960241+cpa03@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 08:53:36 +0000
+Subject: [PATCH] fix(ci): use pnpm consistently in iterate.yml
+
+- npm ci || true -> pnpm install --frozen-lockfile || true (architect + fixer)
+- cache path ~/.npm -> ~/.pnpm-store
+- cache key hashFiles package-lock.json -> pnpm-lock.yaml
+- add pnpm/action-setup@v6 before setup-node (mirrors on-pull.yml)
+
+Closes #670, Closes #744, Closes #595, Closes #584, Closes #305
+---
+ .github/workflows/iterate.yml | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/iterate.yml b/.github/workflows/iterate.yml
+index be53ffc..8f4c950 100644
+--- a/.github/workflows/iterate.yml
++++ b/.github/workflows/iterate.yml
+@@ -55,8 +55,8 @@ jobs:
+         with:
+           path: |
+             ~/.opencode
+-            ~/.npm
+-          key: opencode-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}-v1
++            ~/.pnpm-store
++          key: opencode-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-v1
+           restore-keys: |
+             opencode-${{ runner.os }}-v1
+ 
+@@ -65,11 +65,16 @@ jobs:
+           git config --global user.name "${{ github.actor }}"
+           git config --global user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+ 
++      - uses: pnpm/action-setup@v6
++        with:
++          run_install: false
++
+       - uses: actions/setup-node@v7
+         with:
+           node-version: "20"
++          cache: 'pnpm'
+ 
+-      - run: npm ci || true
++      - run: pnpm install --frozen-lockfile || true
+ 
+       - name: Install OpenCode
+         run: |
+@@ -335,11 +340,16 @@ jobs:
+           git config --global user.name "${{ github.actor }}"
+           git config --global user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+ 
++      - uses: pnpm/action-setup@v6
++        with:
++          run_install: false
++
+       - uses: actions/setup-node@v7
+         with:
+           node-version: "20"
++          cache: 'pnpm'
+ 
+-      - run: npm ci || true
++      - run: pnpm install --frozen-lockfile || true
+ 
+       - name: Install OpenCode
+         run: |
+-- 
+2.56.1
+

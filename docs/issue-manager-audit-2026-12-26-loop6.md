@@ -173,12 +173,19 @@ Full independent re-read of all 82 open titles this run: no new issues created s
 | 23:23      | P0 #496 shipped evidence + residual-defect grep             | `distributed-rate-limiter*` (4 files), `iterate.yml`, `.nvmrc`               | ✅ shipped / npm L72+L342 / `22.14.0`                     |
 | 23:24      | `origin/main` `on-pull.yml` permissions re-verify           | `git show origin/main:…`                                                     | 0 × `issues: write` (re-confirmed)                        |
 | 23:24      | Semantic re-scan of 82 titles                               | `gh issue list`                                                              | no new clusters; 8 standing clusters re-carried           |
-| 23:25      | Write this audit log + open docs PR                         | `docs/issue-manager-audit-2026-12-26-loop6.md`                               | see PR                                                    |
+| 23:25      | Write this audit log + open docs PR                         | `docs/issue-manager-audit-2026-12-26-loop6.md`                               | PR **#1725** created (`docs`, `P2`)                       |
+| 23:26–23:31| CI watch on PR #1725                                        | `gh pr checks` / `gh run list` / approve probe                                | `Vercel Preview Comments` ✅ pass; **`Vercel` ❌ fail** (pre-existing infra — fails on `main` itself per loop4, unrelated to this docs diff); `on-pull` run `52024669667` = **`action_required`**, approve API 403 (`actions: read`) |
+| 23:31      | Merge decision on PR #1725                                  | global contract merge conditions                                               | **NOT merged** — checks not green (Vercel red + run unapproved); `gh pr merge` withheld |
 
 ---
 
 ## 9. Final state
 
-**blocked (with reason)** — pending human review for the permissions unblock.
+**waiting for human review** (issue-write channels additionally **blocked**) — PR **#1725** open with this document; merge withheld because CI is not green: `Vercel` check failed (pre-existing preview-deploy infra issue documented in loop4 — fails on `main` itself, unrelated to this docs-only diff) and the `on-pull` run is `action_required` (approve API 403 for this token). Per the global contract a PR is never merged with red checks.
 
-Blocking reason: every issue-write channel is 403 for `github-actions[bot]` (`on-pull.yml` lacks `issues: write`; GitHub App lacks `workflows` permission to self-grant; five channels re-probed fresh this run at 23:16–23:23Z, including REST label write, issue create, and two real closes, plus a fresh workflow-push rejection at 23:20Z). STEP 1–4 mutations and the fail-safe issue creation are impossible from this session. This document + the ready one-line diff (§7, local branch `fix/on-pull-issues-write-2026-12-26-loop6`) carry the full state for the human unblock. The audit PR itself is docs-only.
+Blocking reason for STEP 1–4: every issue-write channel is 403 for `github-actions[bot]` (`on-pull.yml` lacks `issues: write`; GitHub App lacks `workflows` permission to self-grant; five channels re-probed fresh this run at 23:16–23:23Z, including REST label write, issue create, and two real closes, plus a fresh workflow-push rejection at 23:20Z). STEP 1–4 mutations and the fail-safe issue creation are impossible from this session. This document + the ready one-line diff (§7, local branch `fix/on-pull-issues-write-2026-12-26-loop6`) carry the full state for the human unblock.
+
+**Human actions required (any order)**:
+1. Add `issues: write` to `on-pull.yml` (§7 diff) — unblocks STEP 1–4 for future loops.
+2. Approve/run the `on-pull` workflow for PR #1725 (or merge #1725 manually if the docs diff is accepted).
+3. Fix or waive the pre-existing Vercel preview-deploy failure (loop4 finding) so PR checks can go green.

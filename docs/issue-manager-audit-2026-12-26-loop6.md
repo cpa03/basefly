@@ -6,20 +6,21 @@
 **Evaluation date**: 2026-12-26T23:15–23:24Z
 **DEFAULT_BRANCH**: `main` @ `b594865` (merge of PR #1724, loop5's audit)
 **Skills used**:
+
 - `github-workflow-automation` (loaded via skill tool) — workflow permission model, branch/PR conventions, `GITHUB_TOKEN` scope semantics; confirmed `issues: write` must appear in the workflow `permissions:` block and workflow-file mutations require the GitHub App `workflows` permission. Informed the channel matrix in §7 and the `docs/` + `P2` PR label convention (observed on PRs #1723/#1724).
 - `commit-message` (`.opencode/skills/commit-message/SKILL.md`, read directly — file is a one-line stub, not registered with the skill tool) — applied the repo's observed conventional pattern `docs(audit): …` instead.
 - Skill inventory from `.opencode/skills` (12 total): `openx-basefly`, `obra-superpowers-systematic-debugging`, `planning`, `modu-ai-moai-adk-moai-tool-opencode`, `maxritter-claude-codepro-backend-models-standards`, `skill-creator`, `proffesor-for-testing-agentic-qe-skill-builder`, `muratcankoylan-agent-skills-for-context-engineering-memory-systems`, `debugging`, `github-workflow-automation` ✅ used, `commit-message` ✅ read, `ai-agent-engineer`.
-**Subagents**: none — entry decision, label inventory, duplicate re-verification, and all write probes are sub-second `gh`/git calls against a single checkout with a single token; parallel agents would contend on the same worktree and cannot share the session's `GITHUB_TOKEN`. Work was kept serial by design.
+  **Subagents**: none — entry decision, label inventory, duplicate re-verification, and all write probes are sub-second `gh`/git calls against a single checkout with a single token; parallel agents would contend on the same worktree and cannot share the session's `GITHUB_TOKEN`. Work was kept serial by design.
 
 ---
 
 ## 1. Phase 0 — Entry decisions
 
-| Time (UTC) | Step                  | Query                        | Result                          |
-| ---------- | --------------------- | ---------------------------- | ------------------------------- |
-| 23:15      | 0.1 Open PRs          | `gh pr list --state open`    | **0** → continue                |
-| 23:15      | 0.2 Open issues       | `gh issue list --state open` | **82** → **ISSUE MANAGER MODE** |
-| 23:15      | Default branch detect | `gh repo view` / `origin/HEAD` | `main`                        |
+| Time (UTC) | Step                  | Query                          | Result                          |
+| ---------- | --------------------- | ------------------------------ | ------------------------------- |
+| 23:15      | 0.1 Open PRs          | `gh pr list --state open`      | **0** → continue                |
+| 23:15      | 0.2 Open issues       | `gh issue list --state open`   | **82** → **ISSUE MANAGER MODE** |
+| 23:15      | Default branch detect | `gh repo view` / `origin/HEAD` | `main`                          |
 
 ---
 
@@ -40,13 +41,13 @@ Fresh script over live `gh issue list` (2026-12-26T23:19Z, `/tmp/opencode/issues
 
 **Write probes this run** (2026-12-26T23:16–23:23Z):
 
-| Operation          | Command                                                    | Result                                                         |
-| ------------------ | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| Add label (GraphQL)| `gh issue edit 789 --add-label P3`                         | ❌ 403 (`addLabelsToLabelable`) 23:16Z                          |
-| Add label (REST)   | `gh api -X POST repos/cpa03/basefly/issues/789/labels`     | ❌ 403 `Resource not accessible by integration` 23:16Z (new: REST transport re-probe) |
-| Create issue       | `gh issue create --title "[CI] GITHUB_TOKEN lacks issues: write …" --label ci --label P1` | ❌ 403 (`createIssue`) 23:22Z — fail-safe unavailable |
-| Close + comment    | `gh issue close 748 --comment "Duplicate of #720 …"`       | ❌ 403 (`addComment`) 23:23Z                                   |
-| Close + comment    | `gh issue close 496 --comment "Completed: Redis distributed rate limiter …"` | ❌ 403 (`addComment`) 23:23Z                        |
+| Operation           | Command                                                                                   | Result                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Add label (GraphQL) | `gh issue edit 789 --add-label P3`                                                        | ❌ 403 (`addLabelsToLabelable`) 23:16Z                                                |
+| Add label (REST)    | `gh api -X POST repos/cpa03/basefly/issues/789/labels`                                    | ❌ 403 `Resource not accessible by integration` 23:16Z (new: REST transport re-probe) |
+| Create issue        | `gh issue create --title "[CI] GITHUB_TOKEN lacks issues: write …" --label ci --label P1` | ❌ 403 (`createIssue`) 23:22Z — fail-safe unavailable                                 |
+| Close + comment     | `gh issue close 748 --comment "Duplicate of #720 …"`                                      | ❌ 403 (`addComment`) 23:23Z                                                          |
+| Close + comment     | `gh issue close 496 --comment "Completed: Redis distributed rate limiter …"`              | ❌ 403 (`addComment`) 23:23Z                                                          |
 
 PR label/comment writes ride on `pull-requests: write` and succeed (loop5 PRs #1723/#1724 labeled `docs`,`P2`); issue mutations need the missing `issues: write`.
 
@@ -118,18 +119,18 @@ Full independent re-read of all 82 open titles this run: no new issues created s
 
 ## 7. Unblocking channels — fresh probes this run + loop5 same-day matrix
 
-| #   | Channel                      | Command / target                                                                                     | Result (this run, 23:15–23:23Z)                                                                                |
-| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| #   | Channel                      | Command / target                                                                                                     | Result (this run, 23:15–23:23Z)                                                                                          |
+| --- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 1   | git push workflow edit       | branch `fix/on-pull-issues-write-2026-12-26-loop6` (local commit `e0e31b6`, +1 line `issues: write`, from `b594865`) | ❌ 23:20Z `remote rejected — refusing to allow a GitHub App to create or update workflow … without workflows permission` |
-| 2   | Issue write (GraphQL)        | `gh issue edit 789 --add-label P3`                                                                    | ❌ 23:16Z 403 `addLabelsToLabelable`                                                                           |
-| 3   | Issue write (REST)           | `POST /repos/cpa03/basefly/issues/789/labels`                                                         | ❌ 23:16Z 403 `Resource not accessible by integration` (new transport probe this run)                          |
-| 4   | Issue create (fail-safe)     | `gh issue create … --label ci --label P1`                                                             | ❌ 23:22Z 403 `createIssue`                                                                                     |
-| 5   | Issue close + comment        | `gh issue close 748` / `gh issue close 496`                                                           | ❌ 23:23Z 403 `addComment` (both)                                                                               |
-| 6   | Issue write API (loop5)      | `gh issue edit` / `comment` / `create` / `close`                                                       | ❌ loop5 07:59–08:00Z all 403 (same day)                                                                        |
-| 7   | GitHub Contents API (loop5)  | `PUT /repos/cpa03/basefly/contents/.github/workflows/on-pull.yml`                                     | ❌ loop5 08:02Z 403                                                                                             |
-| 8   | Git Data API (loop5)         | `POST /git/blobs` ✅ then `POST /git/trees` with workflow path                                        | ❌ loop5 08:01Z tree create 403 — GitHub gates workflow paths on ALL write paths                               |
-| 9   | `iterate.yml` enable (loop5) | `gh workflow enable iterate.yml`                                                                      | ❌ loop5 08:02Z 403; state `disabled_manually`                                                                  |
-| 10  | Auth context                 | session authenticates as `github-actions[bot]` via `GITHUB_TOKEN` (`gh auth status` this run)         | confirmed; token scopes: `contents: write`, `pull-requests: write`, `actions: read` — no `issues: write`        |
+| 2   | Issue write (GraphQL)        | `gh issue edit 789 --add-label P3`                                                                                   | ❌ 23:16Z 403 `addLabelsToLabelable`                                                                                     |
+| 3   | Issue write (REST)           | `POST /repos/cpa03/basefly/issues/789/labels`                                                                        | ❌ 23:16Z 403 `Resource not accessible by integration` (new transport probe this run)                                    |
+| 4   | Issue create (fail-safe)     | `gh issue create … --label ci --label P1`                                                                            | ❌ 23:22Z 403 `createIssue`                                                                                              |
+| 5   | Issue close + comment        | `gh issue close 748` / `gh issue close 496`                                                                          | ❌ 23:23Z 403 `addComment` (both)                                                                                        |
+| 6   | Issue write API (loop5)      | `gh issue edit` / `comment` / `create` / `close`                                                                     | ❌ loop5 07:59–08:00Z all 403 (same day)                                                                                 |
+| 7   | GitHub Contents API (loop5)  | `PUT /repos/cpa03/basefly/contents/.github/workflows/on-pull.yml`                                                    | ❌ loop5 08:02Z 403                                                                                                      |
+| 8   | Git Data API (loop5)         | `POST /git/blobs` ✅ then `POST /git/trees` with workflow path                                                       | ❌ loop5 08:01Z tree create 403 — GitHub gates workflow paths on ALL write paths                                         |
+| 9   | `iterate.yml` enable (loop5) | `gh workflow enable iterate.yml`                                                                                     | ❌ loop5 08:02Z 403; state `disabled_manually`                                                                           |
+| 10  | Auth context                 | session authenticates as `github-actions[bot]` via `GITHUB_TOKEN` (`gh auth status` this run)                        | confirmed; token scopes: `contents: write`, `pull-requests: write`, `actions: read` — no `issues: write`                 |
 
 ### Known findings carried forward (no new defects this loop)
 
@@ -157,25 +158,25 @@ Full independent re-read of all 82 open titles this run: no new issues created s
 
 ## 8. Action log
 
-| Time (UTC) | Action                                                      | Target                                                                       | Result                                                    |
-| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 23:15      | Phase 0 probe: default branch + open PRs/issues             | `git` / `gh pr list` / `gh issue list`                                       | main; 0 PRs / 82 issues → ISSUE MANAGER MODE              |
-| 23:15      | Skill load                                                  | `github-workflow-automation`                                                 | permission model + PR label convention applied            |
-| 23:16      | Write probe: add label (GraphQL)                            | #789                                                                         | ❌ 403 `addLabelsToLabelable`                             |
-| 23:16      | Write probe: add label (REST, new transport this run)       | #789                                                                         | ❌ 403 REST                                                |
-| 23:17      | Repo state verification                                     | `.nvmrc`, `.github/workflows/`, `iterate.yml` grep, `rate-limiter*` glob      | `22.14.0`; npm at L72/L342; distributed limiter present   |
-| 23:18      | Prior-audit cross-check                                     | `docs/issue-manager-audit-2026-12-26.md` (loop5)                             | loop5 state loaded; PR #1724 merged (08:13Z, bot)         |
-| 23:19      | Label inventory script                                      | all 82 open issues                                                           | 33/12/38/13/0 — byte-matches standing plan               |
-| 23:20      | Workflow push probe (fresh branch from `b594865`)           | `fix/on-pull-issues-write-2026-12-26-loop6` (`e0e31b6`)                      | ❌ remote rejected (no `workflows` permission)            |
-| 23:21      | Skills read                                                 | `.opencode/skills/commit-message/SKILL.md`                                   | stub file; conventional pattern applied instead           |
-| 23:22      | Write probe: create issue (fail-safe)                       | `[CI] GITHUB_TOKEN lacks issues: write …` (ci, P1)                           | ❌ 403 `createIssue`                                      |
-| 23:23      | Write probe: close #748 (STEP 2) / close #496 (STEP 4)      | #748, #496                                                                   | ❌ 403 `addComment` ×2                                    |
-| 23:23      | P0 #496 shipped evidence + residual-defect grep             | `distributed-rate-limiter*` (4 files), `iterate.yml`, `.nvmrc`               | ✅ shipped / npm L72+L342 / `22.14.0`                     |
-| 23:24      | `origin/main` `on-pull.yml` permissions re-verify           | `git show origin/main:…`                                                     | 0 × `issues: write` (re-confirmed)                        |
-| 23:24      | Semantic re-scan of 82 titles                               | `gh issue list`                                                              | no new clusters; 8 standing clusters re-carried           |
-| 23:25      | Write this audit log + open docs PR                         | `docs/issue-manager-audit-2026-12-26-loop6.md`                               | PR **#1725** created (`docs`, `P2`)                       |
-| 23:26–23:31| CI watch on PR #1725                                        | `gh pr checks` / `gh run list` / approve probe                                | `Vercel Preview Comments` ✅ pass; **`Vercel` ❌ fail** (pre-existing infra — fails on `main` itself per loop4, unrelated to this docs diff); `on-pull` run `52024669667` = **`action_required`**, approve API 403 (`actions: read`) |
-| 23:31      | Merge decision on PR #1725                                  | global contract merge conditions                                               | **NOT merged** — checks not green (Vercel red + run unapproved); `gh pr merge` withheld |
+| Time (UTC)  | Action                                                 | Target                                                                   | Result                                                                                                                                                                                                                               |
+| ----------- | ------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 23:15       | Phase 0 probe: default branch + open PRs/issues        | `git` / `gh pr list` / `gh issue list`                                   | main; 0 PRs / 82 issues → ISSUE MANAGER MODE                                                                                                                                                                                         |
+| 23:15       | Skill load                                             | `github-workflow-automation`                                             | permission model + PR label convention applied                                                                                                                                                                                       |
+| 23:16       | Write probe: add label (GraphQL)                       | #789                                                                     | ❌ 403 `addLabelsToLabelable`                                                                                                                                                                                                        |
+| 23:16       | Write probe: add label (REST, new transport this run)  | #789                                                                     | ❌ 403 REST                                                                                                                                                                                                                          |
+| 23:17       | Repo state verification                                | `.nvmrc`, `.github/workflows/`, `iterate.yml` grep, `rate-limiter*` glob | `22.14.0`; npm at L72/L342; distributed limiter present                                                                                                                                                                              |
+| 23:18       | Prior-audit cross-check                                | `docs/issue-manager-audit-2026-12-26.md` (loop5)                         | loop5 state loaded; PR #1724 merged (08:13Z, bot)                                                                                                                                                                                    |
+| 23:19       | Label inventory script                                 | all 82 open issues                                                       | 33/12/38/13/0 — byte-matches standing plan                                                                                                                                                                                           |
+| 23:20       | Workflow push probe (fresh branch from `b594865`)      | `fix/on-pull-issues-write-2026-12-26-loop6` (`e0e31b6`)                  | ❌ remote rejected (no `workflows` permission)                                                                                                                                                                                       |
+| 23:21       | Skills read                                            | `.opencode/skills/commit-message/SKILL.md`                               | stub file; conventional pattern applied instead                                                                                                                                                                                      |
+| 23:22       | Write probe: create issue (fail-safe)                  | `[CI] GITHUB_TOKEN lacks issues: write …` (ci, P1)                       | ❌ 403 `createIssue`                                                                                                                                                                                                                 |
+| 23:23       | Write probe: close #748 (STEP 2) / close #496 (STEP 4) | #748, #496                                                               | ❌ 403 `addComment` ×2                                                                                                                                                                                                               |
+| 23:23       | P0 #496 shipped evidence + residual-defect grep        | `distributed-rate-limiter*` (4 files), `iterate.yml`, `.nvmrc`           | ✅ shipped / npm L72+L342 / `22.14.0`                                                                                                                                                                                                |
+| 23:24       | `origin/main` `on-pull.yml` permissions re-verify      | `git show origin/main:…`                                                 | 0 × `issues: write` (re-confirmed)                                                                                                                                                                                                   |
+| 23:24       | Semantic re-scan of 82 titles                          | `gh issue list`                                                          | no new clusters; 8 standing clusters re-carried                                                                                                                                                                                      |
+| 23:25       | Write this audit log + open docs PR                    | `docs/issue-manager-audit-2026-12-26-loop6.md`                           | PR **#1725** created (`docs`, `P2`)                                                                                                                                                                                                  |
+| 23:26–23:31 | CI watch on PR #1725                                   | `gh pr checks` / `gh run list` / approve probe                           | `Vercel Preview Comments` ✅ pass; **`Vercel` ❌ fail** (pre-existing infra — fails on `main` itself per loop4, unrelated to this docs diff); `on-pull` run `52024669667` = **`action_required`**, approve API 403 (`actions: read`) |
+| 23:31       | Merge decision on PR #1725                             | global contract merge conditions                                         | **NOT merged** — checks not green (Vercel red + run unapproved); `gh pr merge` withheld                                                                                                                                              |
 
 ---
 
@@ -186,6 +187,7 @@ Full independent re-read of all 82 open titles this run: no new issues created s
 Blocking reason for STEP 1–4: every issue-write channel is 403 for `github-actions[bot]` (`on-pull.yml` lacks `issues: write`; GitHub App lacks `workflows` permission to self-grant; five channels re-probed fresh this run at 23:16–23:23Z, including REST label write, issue create, and two real closes, plus a fresh workflow-push rejection at 23:20Z). STEP 1–4 mutations and the fail-safe issue creation are impossible from this session. This document + the ready one-line diff (§7, local branch `fix/on-pull-issues-write-2026-12-26-loop6`) carry the full state for the human unblock.
 
 **Human actions required (any order)**:
+
 1. Add `issues: write` to `on-pull.yml` (§7 diff) — unblocks STEP 1–4 for future loops.
 2. Approve/run the `on-pull` workflow for PR #1725 (or merge #1725 manually if the docs diff is accepted).
 3. Fix or waive the pre-existing Vercel preview-deploy failure (loop4 finding) so PR checks can go green.

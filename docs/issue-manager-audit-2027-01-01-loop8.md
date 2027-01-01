@@ -102,13 +102,13 @@ This token cannot push workflow files (GitHub App `workflows` permission; denial
 ## Skills & subagents (mandate report)
 
 - **Skills used:** `github-workflow-automation` (loaded this run; permissions/standard-config reference used to validate the `on-pull.yml` diagnosis and check-triage approach). Inventory of `.opencode/skills` enumerated — 12 skills present (`openx-basefly`, `planning`, `maxritter-claude-codepro-backend-models-standards`, `skill-creator`, `proffesor-for-testing-agentic-qe-skill-builder`, `modu-ai-moai-adk-moai-tool-opencode`, `muratcankoylan-agent-skills-for-context-engineering-memory-systems`, `obra-superpowers-systematic-debugging`, `github-workflow-automation`, `debugging`, `commit-message`, `ai-agent-engineer`).
-- **Subagents:** 1 spawned (`explore` subagent_type, background `bg_0fb3aa9f`, session `ses_d2f2f415cffeaVs8Yr60l2GiCM`) for independent P0/P1 cross-check — **failed to start** (0s error; same recurring model-availability failure as loop2–loop7). Verification done in-session with file/line evidence instead (P0 #496 six ACs + all 8 P1 rows above). Ops follow-up: update `.opencode` agent model mappings (recur: loop2/loop4/loop5/loop6/loop7/loop8).
+- **Subagents:** 1 spawned (`explore` subagent_type, background `bg_0fb3aa9f`, session `ses_d2f2f415cffeaVs8Yr60l2GiCM`) for independent P0/P1 cross-check — **failed to start**: `ProviderModelNotFoundError: Model not found: opencode/muse-spark-1.3-contributor-free` (retired model; harness suggested `muse-ember-1.1-free`, `crux-alpha-free`, `deepseek-v4.1-flash-free` — exact error captured from the failure notification this run). Verification done in-session with file/line evidence instead (P0 #496 six ACs + all 8 P1 rows above). Ops follow-up: update `.opencode` agent model mappings to one of the suggested replacements (recur: loop2/loop4/loop5/loop6/loop7/loop8).
 
 ## Observations (for human attention, not actionable by this token)
 
 1. **Vercel deploy pipeline broken on `main`** — status FAILURE on `cf97601` (verified this run), local build green → environmental (Vercel project/env config, not code). Needs Vercel-side diagnosis by a human with CLI auth.
 2. **`pull` workflow runs sit at `action_required`** — first-time-approval gate; approve API is 403 for the Actions bot itself. A human should approve the first run per PR or adjust the approval setting.
-3. **Agent model config stale (recurring since loop2)** — spawn failed again this run; update `.opencode` agent model mappings.
+3. **Agent model config stale (recurring since loop2)** — spawn failed again this run with exact error `ProviderModelNotFoundError: Model not found: opencode/muse-spark-1.3-contributor-free`; suggested replacements: `muse-ember-1.1-free`, `crux-alpha-free`, `deepseek-v4.1-flash-free`. Update `.opencode` agent model mappings to one of them.
 4. **Engine warning** — repo wants Node `>=22`, runner has `v20.20.2` (suite still green; cosmetic mismatch discussed in #720/#748).
 
 ## Final state
